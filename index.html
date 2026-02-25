@@ -3,41 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ProfitBuddy Hub</title>
+    <title>ProfitBuddy VIP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { font-family: sans-serif; background: #0d1117; color: white; text-align: center; padding: 20px; }
-        .card { background: #161b22; border: 1px solid #30363d; padding: 15px; border-radius: 10px; margin: 10px 0; }
-        .price { color: #00ff00; font-weight: bold; font-size: 1.2em; }
-        .lock-box { border: 2px dashed #f1c40f; padding: 20px; margin-top: 20px; border-radius: 10px; }
-        .btn { background: #f1c40f; color: black; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: bold; margin-top: 15px; }
+        body { background-color: #05070a; color: #e5e7eb; font-family: 'Inter', sans-serif; }
+        .glass-card { background: rgba(23, 23, 23, 0.8); backdrop-filter: blur(10px); border: 1px solid #333; }
+        .gold-border { border: 1px solid #f1c40f; box-shadow: 0 0 15px rgba(241, 196, 15, 0.2); }
+        .price-up { color: #00ff88; text-shadow: 0 0 5px rgba(0, 255, 136, 0.3); }
+        .price-down { color: #ff4d4d; text-shadow: 0 0 5px rgba(255, 77, 77, 0.3); }
     </style>
 </head>
-<body>
-    <h2>🚀 ProfitBuddy Live</h2>
-    <div id="prices">লোডিং দাম...</div>
+<body class="p-4">
+    <div class="max-w-md mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold text-yellow-500">ProfitBuddy <span class="text-white">PRO</span></h1>
+            <div class="bg-green-500 w-3 h-3 rounded-full animate-pulse"></div>
+        </div>
 
-    <div class="lock-box">
-        <h3>🔒 VIP সিগন্যাল লক</h3>
-        <p>অটোমেটেড প্রিমিয়াম সিগন্যাল আনলক করতে নিচের বাটনে ক্লিক করুন।</p>
-        <a href="ton://transfer/UQD0VDtfdPv0WptptII0gUM59VV1zIf4sYBpzl eMilieijTB" class="btn">পেমেন্ট করুন (Unlock)</a>
+        <div id="prices" class="space-y-3">
+            <p class="text-center text-gray-500">ডাটা লোড হচ্ছে...</p>
+        </div>
+
+        <div class="mt-8 glass-card gold-border p-6 rounded-2xl text-center">
+            <div class="text-3xl mb-2">💎</div>
+            <h3 class="text-xl font-bold text-yellow-500 mb-2">VIP সিগন্যাল আনলক করুন</h3>
+            <p class="text-sm text-gray-400 mb-4">বাইনেন্স ও বাইবিট এক্সচেঞ্জের ১০০% কনফার্ম সিগন্যাল পেতে আজই জয়েন করুন।</p>
+            
+            <div class="bg-gray-900 p-3 rounded-lg mb-4 break-all text-xs font-mono text-gray-300">
+                Wallet: UQD0VDtfdPv0WptptII0gUM59VV1zIf4sYBpzl eMilieijTB
+            </div>
+
+            <a href="ton://transfer/UQD0VDtfdPv0WptptII0gUM59VV1zIf4sYBpzl eMilieijTB" 
+               class="block w-full bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-3 rounded-xl transition duration-300">
+                Pay with Tonkeeper
+            </a>
+            <p class="mt-3 text-xs text-gray-500">পেমেন্ট করার ৫ সেকেন্ডে অটো-অ্যাক্টিভেট হবে</p>
+        </div>
+        
+        <p class="text-center mt-6 text-gray-600 text-xs">Powered by TonAPI & ProfitBuddy AI</p>
     </div>
 
     <script>
-        async function getPrices() {
-            const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,the-open-network,notcoin&vs_currencies=usd&include_24hr_change=true');
-            const data = await res.json();
-            let content = '';
-            for (let key in data) {
-                content += `<div class="card">
-                    <span style="text-transform: capitalize;">${key}</span>: 
-                    <span class="price">$${data[key].usd}</span> 
-                    <small>(${data[key].usd_24h_change.toFixed(2)}%)</small>
-                </div>`;
-            }
-            document.getElementById('prices').innerHTML = content;
+        async function fetchLivePrices() {
+            try {
+                const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,the-open-network,notcoin&vs_currencies=usd&include_24hr_change=true');
+                const data = await res.json();
+                
+                let html = '';
+                const names = { 'bitcoin': 'BTC', 'ethereum': 'ETH', 'solana': 'SOL', 'the-open-network': 'TON', 'notcoin': 'NOT' };
+                
+                for (let id in data) {
+                    const change = data[id].usd_24h_change;
+                    html += `
+                        <div class="glass-card p-4 rounded-xl flex justify-between items-center">
+                            <div>
+                                <h4 class="font-bold text-lg">${names[id]}</h4>
+                                <p class="text-xs text-gray-500 uppercase">${id}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-lg font-mono font-bold">$${data[id].usd.toLocaleString()}</p>
+                                <p class="text-sm ${change >= 0 ? 'price-up' : 'price-down'}">
+                                    ${change >= 0 ? '▲' : '▼'} ${Math.abs(change).toFixed(2)}%
+                                </p>
+                            </div>
+                        </div>`;
+                }
+                document.getElementById('prices').innerHTML = html;
+            } catch (e) { console.error("Error fetching prices"); }
         }
-        getPrices();
-        setInterval(getPrices, 10000);
+        setInterval(fetchLivePrices, 5000);
+        fetchLivePrices();
     </script>
 </body>
-  </html>
+</html>
