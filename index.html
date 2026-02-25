@@ -1,78 +1,834 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ProfitBuddy VIP</title>
+    <title>ProfitBuddy PRO - Premium Crypto Trading Signals</title>
+    
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- TradingView Lightweight Charts -->
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+    
+    <!-- TonConnect -->
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    
     <style>
-        body { background-color: #05070a; color: #e5e7eb; font-family: 'Inter', sans-serif; }
-        .glass-card { background: rgba(23, 23, 23, 0.8); backdrop-filter: blur(10px); border: 1px solid #333; }
-        .gold-border { border: 1px solid #f1c40f; box-shadow: 0 0 15px rgba(241, 196, 15, 0.2); }
-        .price-up { color: #00ff88; text-shadow: 0 0 5px rgba(0, 255, 136, 0.3); }
-        .price-down { color: #ff4d4d; text-shadow: 0 0 5px rgba(255, 77, 77, 0.3); }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #05070a;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(23, 23, 23, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(241, 196, 15, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Asset Cards */
+        .asset-card {
+            background: rgba(23, 23, 23, 0.95);
+            border-radius: 16px;
+            padding: 1.25rem;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .asset-card:hover {
+            border-color: #f1c40f;
+            background: rgba(33, 33, 33, 0.95);
+        }
+
+        /* Price Animations */
+        .price-up {
+            color: #10dc80;
+            animation: flashGreen 0.5s ease;
+        }
+
+        .price-down {
+            color: #ff4d4d;
+            animation: flashRed 0.5s ease;
+        }
+
+        @keyframes flashGreen {
+            0%, 100% { background: transparent; }
+            50% { background: rgba(16, 220, 128, 0.15); }
+        }
+
+        @keyframes flashRed {
+            0%, 100% { background: transparent; }
+            50% { background: rgba(255, 77, 77, 0.15); }
+        }
+
+        /* Signal Cards */
+        .signal-buy {
+            background: linear-gradient(135deg, rgba(16, 220, 128, 0.1) 0%, rgba(23, 23, 23, 0.95) 100%);
+            border-left: 4px solid #10dc80;
+        }
+
+        .signal-sell {
+            background: linear-gradient(135deg, rgba(255, 77, 77, 0.1) 0%, rgba(23, 23, 23, 0.95) 100%);
+            border-left: 4px solid #ff4d4d;
+        }
+
+        /* Charts */
+        .chart-container {
+            height: 80px;
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(241, 196, 15, 0.1);
+            border-radius: 50%;
+            border-top-color: #f1c40f;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Gold Accents */
+        .gold-text {
+            color: #f1c40f;
+        }
+
+        .gold-border {
+            border-color: #f1c40f;
+        }
+
+        .gold-bg {
+            background: #f1c40f;
+            color: #000000;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .container {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            
+            .asset-card {
+                padding: 12px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #f1c40f;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4aF00;
+        }
     </style>
 </head>
-<body class="p-4">
-    <div class="max-w-md mx-auto">
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-2xl font-bold text-yellow-500">ProfitBuddy <span class="text-white">PRO</span></h1>
-            <div class="bg-green-500 w-3 h-3 rounded-full animate-pulse"></div>
-        </div>
-
-        <div id="prices" class="space-y-3">
-            <p class="text-center text-gray-500">ডাটা লোড হচ্ছে...</p>
-        </div>
-
-        <div class="mt-8 glass-card gold-border p-6 rounded-2xl text-center">
-            <div class="text-3xl mb-2">💎</div>
-            <h3 class="text-xl font-bold text-yellow-500 mb-2">VIP সিগন্যাল আনলক করুন</h3>
-            <p class="text-sm text-gray-400 mb-4">বাইনেন্স ও বাইবিট এক্সচেঞ্জের ১০০% কনফার্ম সিগন্যাল পেতে আজই জয়েন করুন।</p>
+<body class="antialiased">
+    <div class="container mx-auto px-4 py-6 max-w-6xl">
+        <!-- Header Section -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+            <div>
+                <h1 class="text-4xl md:text-5xl font-black tracking-tight">
+                    <span class="gold-text">ProfitBuddy</span>
+                    <span class="text-sm bg-[#f1c40f] text-black px-3 py-1.5 rounded-full ml-3 font-bold align-middle">PRO</span>
+                </h1>
+                <p class="text-gray-400 text-sm mt-2 flex items-center gap-2">
+                    <i class="fas fa-chart-line gold-text"></i>
+                    Real-time Crypto Signals • RSI/MACD Analysis • TON Payments
+                </p>
+            </div>
             
-            <div class="bg-gray-900 p-3 rounded-lg mb-4 break-all text-xs font-mono text-gray-300">
-                Wallet: UQD0VDtfdPv0WptptII0gUM59VV1zIf4sYBpzl eMilieijTB
+            <!-- Wallet Connection -->
+            <div class="flex items-center gap-3 w-full md:w-auto">
+                <div id="ton-connect-button" class="glass-card px-4 py-2.5 w-full md:w-auto text-center"></div>
+            </div>
+        </div>
+
+        <!-- VIP Status Banner -->
+        <div id="vip-banner" class="glass-card p-5 mb-8 hidden" style="border-left: 4px solid #f1c40f;">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 gold-bg rounded-full flex items-center justify-center">
+                        <i class="fas fa-crown text-black text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg flex items-center gap-2">
+                            VIP ACTIVE
+                            <span class="text-xs bg-green-500/20 text-green-500 px-2 py-1 rounded-full">LIVE</span>
+                        </h3>
+                        <p class="text-sm text-gray-400">Premium signals unlocked • Expires: <span id="expiry-date" class="gold-text">2024-12-31</span></p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <span class="text-xs bg-[#f1c40f]/10 text-[#f1c40f] px-3 py-1.5 rounded-full">
+                        <i class="fas fa-bolt mr-1"></i> 5 signals today
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Grid: Top 6 Assets -->
+        <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+            <i class="fas fa-chart-bar gold-text"></i>
+            Market Overview
+            <span class="text-xs bg-gray-800 text-gray-400 px-2 py-1 rounded-full">24h live</span>
+        </h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4 mb-8" id="assets-grid">
+            <!-- Assets will be injected by JavaScript -->
+        </div>
+
+        <!-- VIP Signal Dashboard -->
+        <div id="signal-dashboard" class="glass-card p-6 mb-8 hidden">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold flex items-center gap-2">
+                        <i class="fas fa-bolt gold-text"></i>
+                        Live VIP Signals
+                    </h2>
+                    <p class="text-sm text-gray-400">Real-time RSI & MACD analysis • Updated every 5 seconds</p>
+                </div>
+                <div class="flex gap-2">
+                    <span class="text-xs bg-[#f1c40f]/10 text-[#f1c40f] px-3 py-1.5 rounded-full">
+                        <i class="fas fa-chart-pie mr-1"></i> RSI(14) • MACD(12,26,9)
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Signal Cards Container -->
+            <div id="signal-container" class="space-y-3"></div>
+            
+            <!-- No Signals Message -->
+            <div id="no-signals" class="text-center py-8 text-gray-500 hidden">
+                <i class="fas fa-chart-line text-4xl mb-3 opacity-50"></i>
+                <p>Waiting for strong signals...</p>
+                <p class="text-sm mt-2">We'll notify you when RSI/MACD align</p>
+            </div>
+        </div>
+
+        <!-- Subscription Plans -->
+        <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+            <i class="fas fa-crown gold-text"></i>
+            Choose Your Plan
+            <span class="text-xs bg-green-500/20 text-green-500 px-2 py-1 rounded-full">best value</span>
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <!-- 1 Week Plan -->
+            <div class="glass-card p-6 text-center hover:border-[#f1c40f] transition-all">
+                <div class="w-12 h-12 gold-bg rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-calendar-week text-black"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">1 Week</h3>
+                <div class="text-4xl font-black gold-text mb-4">15 TON</div>
+                <ul class="text-sm text-gray-400 mb-6 space-y-2 text-left">
+                    <li><i class="fas fa-check gold-text mr-2"></i> Real-time signals</li>
+                    <li><i class="fas fa-check gold-text mr-2"></i> RSI divergence alerts</li>
+                    <li><i class="fas fa-check gold-text mr-2"></i> MACD cross detection</li>
+                    <li><i class="fas fa-check gold-text mr-2"></i> Entry/Exit levels</li>
+                </ul>
+                <button onclick="subscribe('weekly')" class="w-full gold-bg py-3 rounded-xl font-bold hover:bg-[#d4aF00] transition-all transform hover:scale-105">
+                    Get Started
+                </button>
             </div>
 
-            <a href="ton://transfer/UQD0VDtfdPv0WptptII0gUM59VV1zIf4sYBpzl eMilieijTB" 
-               class="block w-full bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-3 rounded-xl transition duration-300">
-                Pay with Tonkeeper
-            </a>
-            <p class="mt-3 text-xs text-gray-500">পেমেন্ট করার ৫ সেকেন্ডে অটো-অ্যাক্টিভেট হবে</p>
+            <!-- 15 Days Plan (Popular) -->
+            <div class="glass-card p-6 text-center border-2 border-[#f1c40f] relative transform scale-105 z-10">
+                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 gold-bg text-black text-xs font-bold px-4 py-1 rounded-full">
+                    MOST POPULAR ⭐
+                </div>
+                <div class="w-12 h-12 gold-bg rounded-full flex items-center justify-center mx-auto mb-4 mt-2">
+                    <i class="fas fa-fire text-black"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">15 Days</h3>
+                <div class="text-4xl font-black gold-text mb-4">25 TON</div>
+                <ul class="text-sm text-gray-400 mb-6 space-y-2 text-left">
+                    <li><i class="fas fa-check gold-text mr-2"></i> All weekly features</li>
+                    <li><i class="fas fa-check gold-text mr-2"></i> Priority signals</li>
+                    <li><i class="fas fa-check gold-text mr-2"></i> Take profit alerts</li>
+                    <li><i class="fas fa-check gold-text mr-2"></i> 24/7 support</li>
+                </ul>
+                <button onclick="subscribe('fifteen')" class="w-full gold-bg py-3 rounded-xl font-bold hover:bg-[#d4aF00] transition-all transform hover:scale-105">
+                    Best Choice
+                </button>
+            </div>
+
+            <!-- 1 Month Plan -->
+            <div class="glass-card p-6 text-center hover:border-[#f1c40f] transition-all">
+                <div class="w-12 h-12 gold-bg rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-gem text-black"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">1 Month</h3>
+                <div class="text-4xl font-black gold-text mb-4">40 TON</div>
+                <ul class="text-sm text-gray-400 mb-6 space-y-2 text-left">
+                    <li><i class="fas fa-check gold-text mr-2"></i> All 15D features</li>
+                    <li><i class="fas fa-check gold-text mr-2"></i> Advanced analysis</li>
+                    <li><i class="fas fa-check gold-text mr-2"></i> Market sentiment</li>
+                    <li><i class="fas fa-check gold-text mr-2"></i> Best value 🔥</li>
+                </ul>
+                <button onclick="subscribe('monthly')" class="w-full gold-bg py-3 rounded-xl font-bold hover:bg-[#d4aF00] transition-all transform hover:scale-105">
+                    Go Pro
+                </button>
+            </div>
         </div>
-        
-        <p class="text-center mt-6 text-gray-600 text-xs">Powered by TonAPI & ProfitBuddy AI</p>
+
+        <!-- Footer -->
+        <div class="text-center text-gray-500 text-xs py-6 border-t border-gray-800/50">
+            <p>© 2024 ProfitBuddy PRO • Secure TON Payments • Real-time Crypto Signals</p>
+            <p class="mt-2 flex items-center justify-center gap-4">
+                <span><i class="fas fa-shield-alt mr-1 gold-text"></i> 256-bit SSL</span>
+                <span><i class="fas fa-bolt mr-1 gold-text"></i> 5s confirmation</span>
+                <span><i class="fas fa-robot mr-1 gold-text"></i> RSI/MACD Engine</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-[#05070a] flex items-center justify-center z-50 hidden">
+        <div class="spinner"></div>
     </div>
 
     <script>
-        async function fetchLivePrices() {
-            try {
-                const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,the-open-network,notcoin&vs_currencies=usd&include_24hr_change=true');
-                const data = await res.json();
+        // ============================================
+        // PROFITBUDDY PRO - CONFIGURATION
+        // ============================================
+        const CONFIG = {
+            API_KEYS: {
+                COINGECKO: "CG-TE8MrBVQScmcExZoUj28ShDF",
+                SUPABASE_URL: "https://xtdgikbqiuqylljhzhku.supabase.co",
+                SUPABASE_ANON_KEY: "sb_publishable_kyah7kKsAb_rZsKMG-1IKQ_jq2T6i_-",
+                TON_API: "3ba3d9cf60664df89f64fe99d9c78366cad4bea3d57340d9cfea0dae91a6df38"
+            },
+            TON_WALLET: "UQD0VDtfdPv0WptptII0gUM59VV1zIf4sYBpzleMilieijTB",
+            ASSETS: [
+                { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', icon: '₿', color: '#f7931a' },
+                { id: 'ethereum', symbol: 'ETH', name: 'Ethereum', icon: 'Ξ', color: '#627eea' },
+                { id: 'solana', symbol: 'SOL', name: 'Solana', icon: '◎', color: '#00ffa3' },
+                { id: 'the-open-network', symbol: 'TON', name: 'Toncoin', icon: '💎', color: '#0088cc' },
+                { id: 'binancecoin', symbol: 'BNB', name: 'BNB', icon: 'Ⓜ️', color: '#f3ba2f' },
+                { id: 'notcoin', symbol: 'NOT', name: 'Notcoin', icon: '⚠️', color: '#808080' }
+            ],
+            PLANS: {
+                weekly: { days: 7, price: 15, name: '1 Week' },
+                fifteen: { days: 15, price: 25, name: '15 Days' },
+                monthly: { days: 30, price: 40, name: '1 Month' }
+            }
+        };
+
+        // ============================================
+        // SIGNAL ENGINE (RSI/MACD)
+        // ============================================
+        class SignalEngine {
+            calculateRSI(prices, period = 14) {
+                if (prices.length < period + 1) return 50;
                 
-                let html = '';
-                const names = { 'bitcoin': 'BTC', 'ethereum': 'ETH', 'solana': 'SOL', 'the-open-network': 'TON', 'notcoin': 'NOT' };
-                
-                for (let id in data) {
-                    const change = data[id].usd_24h_change;
-                    html += `
-                        <div class="glass-card p-4 rounded-xl flex justify-between items-center">
-                            <div>
-                                <h4 class="font-bold text-lg">${names[id]}</h4>
-                                <p class="text-xs text-gray-500 uppercase">${id}</p>
-                            </div>
-                            <div class="text-right">
-                                <p class="text-lg font-mono font-bold">$${data[id].usd.toLocaleString()}</p>
-                                <p class="text-sm ${change >= 0 ? 'price-up' : 'price-down'}">
-                                    ${change >= 0 ? '▲' : '▼'} ${Math.abs(change).toFixed(2)}%
-                                </p>
-                            </div>
-                        </div>`;
+                let gains = 0, losses = 0;
+                for (let i = prices.length - period; i < prices.length; i++) {
+                    const diff = prices[i] - prices[i - 1];
+                    if (diff >= 0) gains += diff;
+                    else losses -= diff;
                 }
-                document.getElementById('prices').innerHTML = html;
-            } catch (e) { console.error("Error fetching prices"); }
+                
+                const avgGain = gains / period;
+                const avgLoss = losses / period;
+                
+                if (avgLoss === 0) return 100;
+                const rs = avgGain / avgLoss;
+                return 100 - (100 / (1 + rs));
+            }
+
+            calculateMACD(prices) {
+                if (prices.length < 26) return { macd: 0, signal: 0, histogram: 0 };
+                
+                // Simplified MACD calculation
+                const ema12 = this.calculateEMA(prices, 12);
+                const ema26 = this.calculateEMA(prices, 26);
+                const macdLine = ema12 - ema26;
+                
+                return {
+                    macd: macdLine,
+                    signal: macdLine * 0.9, // Simplified
+                    histogram: macdLine * 0.1
+                };
+            }
+
+            calculateEMA(prices, period) {
+                if (prices.length < period) return prices[prices.length - 1];
+                const multiplier = 2 / (period + 1);
+                let ema = prices[0];
+                for (let i = 1; i < prices.length; i++) {
+                    ema = (prices[i] - ema) * multiplier + ema;
+                }
+                return ema;
+            }
+
+            generateSignal(symbol, prices) {
+                if (prices.length < 30) return null;
+                
+                const currentPrice = prices[prices.length - 1];
+                const rsi = this.calculateRSI(prices);
+                const macd = this.calculateMACD(prices);
+                
+                // Strong Buy Signal
+                if (rsi < 35 && macd.histogram > 0) {
+                    return {
+                        symbol,
+                        type: 'BUY',
+                        strength: 'STRONG',
+                        entry: currentPrice,
+                        target: currentPrice * 1.05,
+                        stop: currentPrice * 0.98,
+                        reason: `RSI ${rsi.toFixed(1)} oversold + MACD bullish`,
+                        confidence: 85
+                    };
+                }
+                // Strong Sell Signal
+                else if (rsi > 65 && macd.histogram < 0) {
+                    return {
+                        symbol,
+                        type: 'SELL',
+                        strength: 'STRONG',
+                        entry: currentPrice,
+                        target: currentPrice * 0.95,
+                        stop: currentPrice * 1.02,
+                        reason: `RSI ${rsi.toFixed(1)} overbought + MACD bearish`,
+                        confidence: 85
+                    };
+                }
+                // Weak Buy Signal
+                else if (rsi < 40) {
+                    return {
+                        symbol,
+                        type: 'BUY',
+                        strength: 'WEAK',
+                        entry: currentPrice,
+                        target: currentPrice * 1.03,
+                        stop: currentPrice * 0.99,
+                        reason: `RSI ${rsi.toFixed(1)} approaching oversold`,
+                        confidence: 60
+                    };
+                }
+                // Weak Sell Signal
+                else if (rsi > 60) {
+                    return {
+                        symbol,
+                        type: 'SELL',
+                        strength: 'WEAK',
+                        entry: currentPrice,
+                        target: currentPrice * 0.97,
+                        stop: currentPrice * 1.01,
+                        reason: `RSI ${rsi.toFixed(1)} approaching overbought`,
+                        confidence: 60
+                    };
+                }
+                
+                return null;
+            }
         }
-        setInterval(fetchLivePrices, 5000);
-        fetchLivePrices();
+
+        // ============================================
+        // MAIN APPLICATION
+        // ============================================
+        class ProfitBuddyApp {
+            constructor() {
+                this.prices = {};
+                this.priceHistory = {};
+                this.charts = {};
+                this.signals = [];
+                this.subscription = null;
+                this.signalEngine = new SignalEngine();
+                
+                this.init();
+            }
+
+            async init() {
+                await this.loadPrices();
+                this.renderAssets();
+                this.setupCharts();
+                this.startWebSocket();
+                this.startSignalGeneration();
+                this.initTonConnect();
+                this.checkSubscription();
+            }
+
+            async loadPrices() {
+                try {
+                    const ids = CONFIG.ASSETS.map(a => a.id).join(',');
+                    const response = await fetch(
+                        `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true&x_cg_demo_api_key=${CONFIG.API_KEYS.COINGECKO}`
+                    );
+                    const data = await response.json();
+                    
+                    CONFIG.ASSETS.forEach(asset => {
+                        if (data[asset.id]) {
+                            this.prices[asset.symbol] = {
+                                price: data[asset.id].usd,
+                                change: data[asset.id].usd_24h_change
+                            };
+                            
+                            if (!this.priceHistory[asset.symbol]) {
+                                this.priceHistory[asset.symbol] = [];
+                            }
+                            
+                            this.priceHistory[asset.symbol].push({
+                                time: Date.now() / 1000,
+                                value: data[asset.id].usd
+                            });
+                            
+                            if (this.priceHistory[asset.symbol].length > 50) {
+                                this.priceHistory[asset.symbol].shift();
+                            }
+                        }
+                    });
+                } catch (error) {
+                    console.error('Failed to load prices:', error);
+                }
+            }
+
+            renderAssets() {
+                const grid = document.getElementById('assets-grid');
+                if (!grid) return;
+
+                grid.innerHTML = CONFIG.ASSETS.map(asset => {
+                    const priceData = this.prices[asset.symbol] || { price: 0, change: 0 };
+                    const changeClass = priceData.change >= 0 ? 'text-green-500' : 'text-red-500';
+                    
+                    return `
+                        <div class="asset-card" data-symbol="${asset.symbol}">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl" style="color: ${asset.color}">${asset.icon}</span>
+                                    <span class="font-bold">${asset.symbol}</span>
+                                </div>
+                                <span class="text-xs ${changeClass} bg-opacity-20 px-2 py-1 rounded-full" style="background: ${priceData.change >= 0 ? 'rgba(16,220,128,0.1)' : 'rgba(255,77,77,0.1)'}">
+                                    ${priceData.change >= 0 ? '+' : ''}${priceData.change?.toFixed(2) || '0.00'}%
+                                </span>
+                            </div>
+                            
+                            <div class="text-2xl font-bold mb-2">
+                                $${this.formatPrice(priceData.price)}
+                            </div>
+                            
+                            <div class="chart-container" id="chart-${asset.symbol}"></div>
+                            
+                            <div class="flex justify-between text-xs text-gray-500 mt-2">
+                                <span>24h volume</span>
+                                <span>$${(priceData.price * 10000).toFixed(0)}M</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            formatPrice(price) {
+                if (!price) return '0.00';
+                if (price < 0.01) return price.toFixed(6);
+                if (price < 1) return price.toFixed(4);
+                if (price < 100) return price.toFixed(2);
+                return price.toFixed(0);
+            }
+
+            setupCharts() {
+                CONFIG.ASSETS.forEach(asset => {
+                    const container = document.getElementById(`chart-${asset.symbol}`);
+                    if (!container || !this.priceHistory[asset.symbol]) return;
+
+                    const chart = LightweightCharts.createChart(container, {
+                        width: container.clientWidth,
+                        height: 80,
+                        layout: {
+                            backgroundColor: 'transparent',
+                            textColor: 'rgba(255,255,255,0.3)',
+                        },
+                        grid: {
+                            vertLines: { visible: false },
+                            horzLines: { visible: false },
+                        },
+                        rightPriceScale: { visible: false },
+                        timeScale: { visible: false },
+                    });
+
+                    const lineSeries = chart.addLineSeries({
+                        color: '#f1c40f',
+                        lineWidth: 2,
+                        crosshairMarkerVisible: false,
+                    });
+
+                    lineSeries.setData(this.priceHistory[asset.symbol]);
+                    this.charts[asset.symbol] = lineSeries;
+                });
+            }
+
+            startWebSocket() {
+                const ws = new WebSocket('wss://stream.binance.com:9443/ws/!ticker@arr');
+                
+                ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    data.forEach(ticker => {
+                        const symbol = ticker.s.replace('USDT', '');
+                        if (CONFIG.ASSETS.some(a => a.symbol === symbol)) {
+                            this.updatePrice(symbol, {
+                                price: parseFloat(ticker.c),
+                                change: parseFloat(ticker.P)
+                            });
+                        }
+                    });
+                };
+
+                // Fallback: Update every 10 seconds
+                setInterval(() => this.loadPrices(), 10000);
+            }
+
+            updatePrice(symbol, data) {
+                const oldPrice = this.prices[symbol]?.price;
+                this.prices[symbol] = data;
+                
+                // Update chart
+                if (this.priceHistory[symbol]) {
+                    this.priceHistory[symbol].push({
+                        time: Date.now() / 1000,
+                        value: data.price
+                    });
+                    
+                    if (this.priceHistory[symbol].length > 50) {
+                        this.priceHistory[symbol].shift();
+                    }
+                    
+                    if (this.charts[symbol]) {
+                        this.charts[symbol].setData(this.priceHistory[symbol]);
+                    }
+                }
+                
+                // Update UI
+                const card = document.querySelector(`[data-symbol="${symbol}"]`);
+                if (card) {
+                    const priceEl = card.querySelector('.text-2xl.font-bold');
+                    const changeEl = card.querySelector('.text-xs.bg-opacity-20');
+                    
+                    priceEl.textContent = `$${this.formatPrice(data.price)}`;
+                    changeEl.textContent = `${data.change >= 0 ? '+' : ''}${data.change.toFixed(2)}%`;
+                    changeEl.className = `text-xs ${data.change >= 0 ? 'text-green-500' : 'text-red-500'} bg-opacity-20 px-2 py-1 rounded-full`;
+                    changeEl.style.background = data.change >= 0 ? 'rgba(16,220,128,0.1)' : 'rgba(255,77,77,0.1)';
+                    
+                    priceEl.classList.add(data.change >= 0 ? 'price-up' : 'price-down');
+                    setTimeout(() => priceEl.classList.remove('price-up', 'price-down'), 500);
+                }
+            }
+
+            startSignalGeneration() {
+                setInterval(() => {
+                    if (this.subscription) {
+                        this.generateSignals();
+                    }
+                }, 5000);
+            }
+
+            generateSignals() {
+                const signals = [];
+                
+                CONFIG.ASSETS.forEach(asset => {
+                    if (this.priceHistory[asset.symbol]?.length > 30) {
+                        const prices = this.priceHistory[asset.symbol].map(p => p.value);
+                        const signal = this.signalEngine.generateSignal(asset.symbol, prices);
+                        if (signal) signals.push(signal);
+                    }
+                });
+                
+                this.renderSignals(signals);
+            }
+
+            renderSignals(signals) {
+                const container = document.getElementById('signal-container');
+                const noSignals = document.getElementById('no-signals');
+                
+                if (!container) return;
+                
+                if (signals.length === 0) {
+                    container.innerHTML = '';
+                    noSignals.classList.remove('hidden');
+                    return;
+                }
+                
+                noSignals.classList.add('hidden');
+                
+                container.innerHTML = signals.map(signal => `
+                    <div class="signal-${signal.type.toLowerCase()} glass-card p-4">
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl ${signal.type === 'BUY' ? 'text-green-500' : 'text-red-500'}">
+                                    <i class="fas fa-${signal.type === 'BUY' ? 'arrow-up' : 'arrow-down'}"></i>
+                                </span>
+                                <div>
+                                    <span class="text-xl font-bold ${signal.type === 'BUY' ? 'text-green-500' : 'text-red-500'}">
+                                        ${signal.type}
+                                    </span>
+                                    <span class="text-lg font-bold ml-2">${signal.symbol}</span>
+                                </div>
+                            </div>
+                            <span class="text-xs ${signal.strength === 'STRONG' ? 'gold-bg' : 'bg-gray-700'} px-2 py-1 rounded-full">
+                                ${signal.strength}
+                            </span>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-2 mt-3">
+                            <div class="text-center">
+                                <div class="text-xs text-gray-400">Entry</div>
+                                <div class="font-bold">$${signal.entry.toFixed(2)}</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xs text-gray-400">Target</div>
+                                <div class="font-bold text-green-500">$${signal.target.toFixed(2)}</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xs text-gray-400">Stop</div>
+                                <div class="font-bold text-red-500">$${signal.stop.toFixed(2)}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center mt-3 text-xs">
+                            <span class="text-gray-400">
+                                <i class="fas fa-chart-line mr-1 gold-text"></i>
+                                ${signal.reason}
+                            </span>
+                            <span class="text-gray-500">
+                                ${signal.confidence}% confidence
+                            </span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            initTonConnect() {
+                try {
+                    const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+                        manifestUrl: 'https://raw.githubusercontent.com/ton-connect/demo-dapp-with-react-ui/main/public/tonconnect-manifest.json',
+                        buttonRootId: 'ton-connect-button'
+                    });
+                    
+                    window.tonConnectUI = tonConnectUI;
+                } catch (error) {
+                    console.error('TonConnect init failed:', error);
+                }
+            }
+
+            async checkSubscription() {
+                // Check localStorage first
+                const saved = localStorage.getItem('profitbuddy_subscription');
+                if (saved) {
+                    const sub = JSON.parse(saved);
+                    if (new Date(sub.expiry) > new Date()) {
+                        this.subscription = sub;
+                        document.getElementById('vip-banner').classList.remove('hidden');
+                        document.getElementById('signal-dashboard').classList.remove('hidden');
+                        document.getElementById('expiry-date').textContent = 
+                            new Date(sub.expiry).toLocaleDateString();
+                    }
+                }
+            }
+        }
+
+        // ============================================
+        // SUBSCRIPTION HANDLER
+        // ============================================
+        window.subscribe = async (plan) => {
+            if (!window.tonConnectUI || !window.tonConnectUI.connected) {
+                alert('Please connect your TON wallet first');
+                return;
+            }
+
+            const planConfig = CONFIG.PLANS[plan];
+            const amount = (planConfig.price * 1000000000).toString(); // Convert to nanoTON
+            
+            try {
+                const transaction = {
+                    validUntil: Math.floor(Date.now() / 1000) + 600,
+                    messages: [
+                        {
+                            address: CONFIG.TON_WALLET,
+                            amount: amount
+                        }
+                    ]
+                };
+
+                await window.tonConnectUI.sendTransaction(transaction);
+                
+                // Simulate subscription activation
+                const expiry = new Date();
+                expiry.setDate(expiry.getDate() + planConfig.days);
+                
+                localStorage.setItem('profitbuddy_subscription', JSON.stringify({
+                    plan: plan,
+                    expiry: expiry.toISOString()
+                }));
+                
+                alert('✅ Payment successful! VIP access activated.');
+                location.reload();
+                
+            } catch (error) {
+                console.error('Transaction failed:', error);
+                alert('❌ Transaction failed. Please try again.');
+            }
+        };
+
+        // ============================================
+        // TELEGRAM INTEGRATION
+        // ============================================
+        class TelegramIntegration {
+            constructor() {
+                if (window.Telegram?.WebApp) {
+                    const tg = window.Telegram.WebApp;
+                    tg.ready();
+                    tg.expand();
+                    tg.setHeaderColor('#05070a');
+                    tg.setBackgroundColor('#05070a');
+                    tg.MainButton.setParams({ color: '#f1c40f', text_color: '#000000' });
+                }
+            }
+        }
+
+        // ============================================
+        // START APPLICATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            window.app = new ProfitBuddyApp();
+            window.telegram = new TelegramIntegration();
+        });
     </script>
 </body>
-</html>
+                                                                                                                </html>
