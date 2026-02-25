@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProfitBuddy Hub</title>
+    <style>
+        body { font-family: sans-serif; background: #0d1117; color: white; text-align: center; padding: 20px; }
+        .card { background: #161b22; border: 1px solid #30363d; padding: 15px; border-radius: 10px; margin: 10px 0; }
+        .price { color: #00ff00; font-weight: bold; font-size: 1.2em; }
+        .lock-box { border: 2px dashed #f1c40f; padding: 20px; margin-top: 20px; border-radius: 10px; }
+        .btn { background: #f1c40f; color: black; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: bold; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <h2>🚀 ProfitBuddy Live</h2>
+    <div id="prices">লোডিং দাম...</div>
+
+    <div class="lock-box">
+        <h3>🔒 VIP সিগন্যাল লক</h3>
+        <p>অটোমেটেড প্রিমিয়াম সিগন্যাল আনলক করতে নিচের বাটনে ক্লিক করুন।</p>
+        <a href="ton://transfer/UQD0VDtfdPv0WptptII0gUM59VV1zIf4sYBpzl eMilieijTB" class="btn">পেমেন্ট করুন (Unlock)</a>
+    </div>
+
+    <script>
+        async function getPrices() {
+            const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,the-open-network,notcoin&vs_currencies=usd&include_24hr_change=true');
+            const data = await res.json();
+            let content = '';
+            for (let key in data) {
+                content += `<div class="card">
+                    <span style="text-transform: capitalize;">${key}</span>: 
+                    <span class="price">$${data[key].usd}</span> 
+                    <small>(${data[key].usd_24h_change.toFixed(2)}%)</small>
+                </div>`;
+            }
+            document.getElementById('prices').innerHTML = content;
+        }
+        getPrices();
+        setInterval(getPrices, 10000);
+    </script>
+</body>
+  </html>
